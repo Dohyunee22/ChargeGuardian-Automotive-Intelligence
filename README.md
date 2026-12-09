@@ -1,5 +1,20 @@
 # ChargeGuardian AI
 
+<!-- CG_R6_FINAL -->
+## Engineering R6 — multi-platform research closeout
+
+One shared Kotlin fixture engine, Mobile Android R5, Pleos Lab R6 and Runtime SIL. Older sections below retain historical status; see the current verification record for measured results and limitations.
+
+- [Pleos Lab R6 source and instructions](pleos-app-r6/README.md)
+- [Final local verification record](pleos-app-r6/validation/FINAL_LOCAL_VERIFICATION.md)
+- [Reproducible bounded SIL repetition test](pleos-app-r6/scripts/endurance.py)
+- [Mobile source](mobile-android-v1.0/README.md) · [Runtime SIL](engineering-r4/README.md)
+- [CI definition](.github/workflows/chargeguardian-final-r6.yml) (remote outcome is separate from local results)
+
+Debug research APKs only; synthetic data, no official Pleos SDK certification, no live vehicle control, no real driving or charging suitability claim.
+<!-- END_CG_R6_FINAL -->
+
+
 ## Engineering r5 — integrated Android + runtime SIL
 
 The mobile simulation tab now directly compiles and calls the shared r4 Kotlin engine and review reducer. The local browser lab uses the same bounded vehicle/stress input adapter, with redesigned status, energy comparison, scenario presets, fault trace and simulation JSON export. Loopback-only access remains enforced; top-level navigation to the local document is permitted. Existing online directory and historical Pleos/static demo releases are preserved.
