@@ -1,602 +1,202 @@
-# ChargeGuardian AI
+# ChargeGuardian AI — Automotive Intelligence
 
+**Engineering R6 · Shared Kotlin Core · Mobile / Pleos Lab / Runtime SIL**
+
+[한국어](README_KR.md) · [Architecture](#04-system-architecture) · [Verification](#07-verification-evidence) · [Run locally](#08-build-and-reproduce) · [Development history](#09-engineering-history)
+
+> Offline automotive software research prototype. All recommendation inputs and outputs are synthetic fixtures. Pleos Lab is a Pleos-targeted development prototype, not a certified Pleos application. Do not use these estimates for driving, charging or vehicle control.
+
+<!-- CG_R6_README_PORTFOLIO_V2 -->
 <!-- CG_R6_FINAL -->
-## Engineering R6 — multi-platform research closeout
 
-One shared Kotlin fixture engine, Mobile Android R5, Pleos Lab R6 and Runtime SIL. Older sections below retain historical status; see the current verification record for measured results and limitations.
+## 01. Project overview
 
-- [Pleos Lab R6 source and instructions](pleos-app-r6/README.md)
-- [Final local verification record](pleos-app-r6/validation/FINAL_LOCAL_VERIFICATION.md)
-- [Reproducible bounded SIL repetition test](pleos-app-r6/scripts/endurance.py)
-- [Mobile source](mobile-android-v1.0/README.md) · [Runtime SIL](engineering-r4/README.md)
-- [CI definition](.github/workflows/chargeguardian-final-r6.yml) (remote outcome is separate from local results)
+ChargeGuardian investigates how an EV energy-decision interface can remain understandable and internally consistent when battery assumptions, charger observations, fallback availability and application state change. The original technical proposal evolved into a shared Kotlin decision engine, native Android mobile application, a separate landscape-oriented Pleos Lab and a local runtime software-in-the-loop (SIL) environment.
 
-Debug research APKs only; synthetic data, no official Pleos SDK certification, no live vehicle control, no real driving or charging suitability claim.
-<!-- END_CG_R6_FINAL -->
+The engineering priority is **decision integrity before recommendation**: validate the input, evaluate the primary and directed fallback fixtures, explain exclusions, and allow a local review only while the result is current. A simulated acknowledgement is not confirmation that a physical charger or vehicle executed a command.
 
+| Mobile Android R5 | Pleos Lab R6 | Runtime SIL |
+| --- | --- | --- |
+| Native Kotlin/Compose mobile research UI; separate read-only online directory | Native Kotlin/Compose offline lab, wide/narrow layouts, default locked | Browser UI calling the actual Kotlin engine through a loopback-only HTTP service |
+| [Source & build](mobile-android-v1.0/) | [Source & build](pleos-app-r6/) | [Source & run](engineering-r4/) |
 
-## Engineering r5 — integrated Android + runtime SIL
+## 02. Engineering principles
 
-The mobile simulation tab now directly compiles and calls the shared r4 Kotlin engine and review reducer. The local browser lab uses the same bounded vehicle/stress input adapter, with redesigned status, energy comparison, scenario presets, fault trace and simulation JSON export. Loopback-only access remains enforced; top-level navigation to the local document is permitted. Existing online directory and historical Pleos/static demo releases are preserved.
+The methodology transfers lessons from embedded interface engineering (including Accessible Dial), not its private source code or hardware evidence.
 
-- [Integration architecture, ADRs and validation boundaries](engineering-r4/docs/INTEGRATION_R5.md)
-- [Host integration test transcript](engineering-r4/validation/INTEGRATION_RESULTS.txt) · [Browser status](engineering-r4/validation/BROWSER_INTEGRATION_STATUS.txt)
-- [Android source and build instructions](mobile-android-v1.0/README.md) · [Runtime SIL](engineering-r4/README.md)
+| Principle | ChargeGuardian implementation |
+| --- | --- |
+| One source of truth | Compile the same `RobustEngine`, `ReviewSession` and bounded `MobileR4Input` into the Android core and JVM laboratory. R6 references the existing Gradle core module; no duplicated decision engine. |
+| Separate intent from confirmation | Revision-bound preview and local ACK; reject stale/conflicting updates and expire reviews after 30 seconds. Neither action dispatches vehicle or navigation commands. |
+| Fail explicitly | Distinguish `PROPOSED`, `DEGRADED`, `BLOCKED`; missing, invalid, stale and unavailable fixture data do not silently become eligible. Strict fallback is the default. |
+| Reproduce before changing | Deterministic fixtures, seeded stress cases, independent arithmetic checks, host/HTTP/browser regression and evidence logs. |
+| Design as a system | Dark, White and High Contrast themes, labeled values and statuses, consistent review semantics, layout adaptation; accessibility is a design goal, not a measured user-study result. |
+| Bound work and isolate failures | Loopback origin checks, bounded server connections/JVM concurrency, timeouts, cancellation of obsolete browser requests and input invalidation. |
+| Preserve the baseline | Additive development branches, source SHA-256 checks, build/lint/signature verification, explicit test boundaries and historical records. |
 
-Source-integrated, simulation-only. Android APK/device acceptance and live vehicle/charger integration are not claimed. The r4 entry and older releases below are historical records.
+## 03. Mathematical and state model
 
-<!-- CG_ENGINEERING_R4 -->
-## Engineering r4 — stress-aware fallback and decision integrity
+The baseline energy model uses battery capacity, initial SoC, distance, efficiency and consumption multiplier. The robust layer applies a bounded synthetic stress multiplier and failure-wait energy term. Directed station-to-station fixture legs and cumulative arrival times are evaluated independently of the origin; reverse routes are not inferred.
 
-Additive offline research layer, reusing the existing mobile Kotlin core without rewriting historical Android or browser-demo releases.
-
-- Conservative synthetic travel and failure-wait energy model, directed fallback and cumulative ETA checks.
-- Strict/relaxed policy with explicit blocked/degraded states; revision-bound preview and local acknowledgement.
-- Local runtime SIL: every request executes Kotlin, rather than reading precomputed fixture outputs.
-- Host verification: 60 baseline core groups, 13 baseline mobile groups, 16 new r4 groups and 6 HTTP tests passed in the recorded environment. The r4 suite includes 1,212 fixed cases and 20,000 seeded stress cases.
-- [r4 source, run instructions and validation](engineering-r4/README.md) · [Engineering decisions](engineering-r4/docs/ENGINEERING_RECORD.md) · [Requirements traceability](engineering-r4/docs/TRACEABILITY.md)
-
-Simulation only. Browser acceptance was blocked in the test environment; Android/Pleos integration, actual vehicle measurements and trained AI are not claimed. The old releases below are retained as historical and separately runnable artifacts.
-<!-- END_CG_ENGINEERING_R4 -->
-
-
-<!-- CG_MOBILE_V1 -->
-## Connected Intelligence — Android Mobile (v1.0 baseline / r5 integration)
-
-Native Android research application for offline vehicle simulation and read-only online data exploration. The mobile application is separate from the Pleos Automotive prototype and browser demonstration.
-
-| Engineering component | Implementation scope |
-|---|---|
-| Vehicle input | Manual SoC, usable capacity, efficiency, reserve, consumption multiplier and connector type |
-| Simulation | Shared r4 Kotlin source, 12 synthetic scenarios, stress policy, fallback evaluation and local review |
-| Station directory | User-selected public city-centre areas, OpenStreetMap/Overpass, exact connector-tag matching |
-| Regional weather | Open-Meteo model data; independent from synthetic energy estimates |
-| Interface | Dark, White and High Contrast themes; mobile scroll layout |
-| Privacy | No GPS permission, no embedded API credentials, no vehicle-control APIs |
-| Platform | API 37 target configuration, minSdk 28; Android build and device acceptance pending |
-
-**Recorded v1.0 baseline host validation:** 60 core check groups and 13 mobile check groups passed. The current macOS build attempt has verified JDK 17 but stopped before Android compilation because the SDK Command-line Tools are not installed or not detected. No APK or device acceptance is claimed.
-
-- [Mobile source and build instructions](mobile-android-v1.0/README.md)
-- [Data boundary and privacy](mobile-android-v1.0/docs/DATA_AND_PRIVACY.md)
-- [Device acceptance checklist](mobile-android-v1.0/docs/ACCEPTANCE.md)
-- [Recorded host test results](mobile-android-v1.0/validation/CORE_RESULTS.txt)
-- [Build status](mobile-android-v1.0/validation/BUILD_STATUS.txt)
-- [Archived v1.0 macOS APK build helper (requires original v1.0 ZIP)](mobile-android-v1.0/scripts/build-apk-from-archive-macos.sh)
-
-Map directory metadata does not establish charger availability, actual driving range, or verified compatibility. Use the research simulator only in a non-driving setting. Native Android/Pleos execution and live service integration require separate validation.
-<!-- END_CG_MOBILE_V1 -->
-
-
-<!-- CG_BROWSER_DEMO -->
-## Runtime demonstration — Browser Lab
-
-**Automotive Intelligence · r3 Kotlin fixture outputs · offline simulation**
-
-![ChargeGuardian dark overview](browser-demo/screenshots/01-overview-dark.png)
-
-![ChargeGuardian white overview](browser-demo/screenshots/04-overview-white.png)
-
-[Evidence screen](browser-demo/screenshots/02-evidence.png) · [Policy comparison](browser-demo/screenshots/03-comparison.png) · [Mobile high contrast](browser-demo/screenshots/05-mobile-contrast.png)
-
-[Browser demo source and run instructions](browser-demo/README.md) · [Browser test results](browser-demo/BROWSER_TEST_RESULTS.txt)
-
-These are actual Chromium captures of a separate offline browser demo using 1,212 exported Kotlin fixture results. They are not native Android or Pleos emulator captures. Actual platform integration and APK validation remain pending.
-<!-- END_CG_BROWSER_DEMO -->
-
-
-<!-- CHARGEGUARDIAN_PORTFOLIO_R3 -->
-## Latest engineering portfolio — UI & SDK Preparation r3
-
-**Native Android laboratory prototype · Kotlin / Compose · software assurance · independent automotive research**
-
-The November 2026 technical proposal and earlier milestones are retained below. This is the latest integrated source and documentation release; the recommendation and API baseline remains 0.4.0.
-
-| Area | Deliverable |
-|---|---|
-| Presentation | Overview, Evidence, Compare and System pages; three palettes and responsive layout |
-| State consistency | Revision-bound presentation checks; stale or conflicting results withheld |
-| SDK preparation | Isolated dependency probe; official SDK coordinates documented; resolution pending |
-| Algorithms and research | Directed graph, fallback evaluation, common-domain and compound-case analysis |
-| Recorded host regression | 60 Kotlin groups + 27 HTTP tests + 11 resilience + 15 assurance/gate = 113 |
-
-### Latest source and documentation
-
-- [Complete r3 project](pleos-portfolio-r3/)
-- [UI and SDK audit](pleos-portfolio-r3/docs/R3_UI_SDK_AUDIT.md)
-- [SDK dependency probe](pleos-portfolio-r3/sdk-probe/)
-- [Engineering portfolio](pleos-portfolio-r3/docs/ENGINEERING_PORTFOLIO.md) · [한국어 개발 기록](pleos-portfolio-r3/docs/PORTFOLIO_KO.md)
-- [OEM comparison](pleos-portfolio-r3/docs/OEM_COMPARISON.md) · [Architecture](pleos-portfolio-r3/docs/ARCHITECTURE.md) · [Algorithms](pleos-portfolio-r3/docs/ALGORITHMS.md)
-- [Requirements](pleos-portfolio-r3/docs/REQUIREMENTS_TRACEABILITY.md) · [API contract](pleos-portfolio-r3/docs/API_CONTRACT.md)
-- [Resilience](pleos-portfolio-r3/docs/RESILIENCE_RESEARCH.md) · [Assurance](pleos-portfolio-r3/docs/ASSURANCE_CASE.md) · [Release readiness](pleos-portfolio-r3/docs/RELEASE_READINESS.md)
-- [Development history](pleos-portfolio-r3/docs/CHANGELOG.md) · [Contribution scope](pleos-portfolio-r3/CONTRIBUTIONS.md)
-- [Archived r3 regression log](pleos-portfolio-r3/validation/R3_HOST_REGRESSION.txt) · [Environment preflight](pleos-portfolio-r3/validation/R3_ENVIRONMENT_PREFLIGHT.txt)
-
-Simulation-only stationary laboratory source. Android APK compilation, lint, SDK artifact resolution, SDK API integration, emulator acceptance and real-world validation remain pending. No product release, real driving guidance or safety certification is claimed. Earlier milestones remain historical evidence, not separate current releases.
-
----
-<!-- END_CHARGEGUARDIAN_PORTFOLIO_R3 -->
-
-
-<!-- CHARGEGUARDIAN_ASSURANCE_R2 -->
-## Historical engineering portfolio — Assurance Lab r2
-
-**Automotive intelligence research · Kotlin / Android Automotive · graph algorithms · software assurance**
-
-The original November 2026 design has evolved through mock MVP, Engineering, Audited, GraphLab, Resilience and Assurance milestones. The current Android/API baseline is 0.4.0; r2 adds offline research and verification evidence without changing that baseline.
-
-| Area | Deliverable |
-|---|---|
-| Application | Native Kotlin/Compose source; stationary simulation only |
-| Algorithm | Eligibility, directional fallback, evidence-aware ranking and graph indexing |
-| Software reliability | Revision-bound state, strict local API contracts, regression and boundary checks |
-| Research | Synthetic availability experiment, comparator, common-domain and compound-case audits |
-| Verification | Archived 56 Kotlin groups + 27 API + 11 r1 + 12 r2 + 3 gate tests (109 total) |
-
-### Source and full technical documentation
-
-- [Complete latest application and research source](pleos-assurance-lab-r2/)
-- [Engineering portfolio and full development rationale](pleos-assurance-lab-r2/docs/ENGINEERING_PORTFOLIO.md)
-- [한국어 개발 종합 기록](pleos-assurance-lab-r2/docs/PORTFOLIO_KO.md)
-- [OEM public feature review and differentiation](pleos-assurance-lab-r2/docs/OEM_COMPARISON.md)
-- [Architecture](pleos-assurance-lab-r2/docs/ARCHITECTURE.md) · [Algorithms](pleos-assurance-lab-r2/docs/ALGORITHMS.md) · [Requirements](pleos-assurance-lab-r2/docs/REQUIREMENTS_TRACEABILITY.md)
-- [GraphLab comparison](pleos-assurance-lab-r2/docs/EXTENSION_REVIEW.md) · [Resilience](pleos-assurance-lab-r2/docs/RESILIENCE_RESEARCH.md) · [Assurance](pleos-assurance-lab-r2/docs/ASSURANCE_CASE.md)
-- [API contract](pleos-assurance-lab-r2/docs/API_CONTRACT.md) · [Prediction research](pleos-assurance-lab-r2/docs/AI_RESEARCH.md) · [UI plan](pleos-assurance-lab-r2/docs/UI_AND_PLEOS.md)
-- [Development history](pleos-assurance-lab-r2/docs/CHANGELOG.md) · [Release readiness](pleos-assurance-lab-r2/docs/RELEASE_READINESS.md) · [Archived host gate](pleos-assurance-lab-r2/validation/R2_HOST_GATE.txt)
-- [Project scope and responsibility](pleos-assurance-lab-r2/CONTRIBUTIONS.md)
-
-The archived tests establish only host behavior on synthetic inputs. Android APK build, lint, Pleos emulator acceptance, SDK/data integration and real-world validation are not completed. No actual charging success, vehicle control, safety certification, OEM affiliation or product release is claimed. Earlier design documentation below is retained as historical context.
-
----
-<!-- END_CHARGEGUARDIAN_ASSURANCE_R2 -->
-
-
-## Latest Research — Resilience Lab
-
-An extension of the ChargeGuardian AI project
-focused on common-domain failure analysis,
-fallback resilience and reproducible simulation.
-
-### Engineering Scope
-
-- Common-domain failure modeling
-- Directed graph resilience evaluation
-- Explicit uncovered scenario analysis
-- Independent reference-model comparison
-- Deterministic regression tests
-- Public automotive feature comparison
-
-### Validation
-
-- 11 new resilience tests passed
-- 300 seeded reference comparison cases
-- 100-node and 9,900-edge synthetic graph
-- 50 SHA-256 manifest entries verified
-
-### Source and Documentation
-
-- [Complete implementation](pleos-resilience-lab/)
-- [Technical documentation](pleos-resilience-lab/README.md)
-- [Research methodology](pleos-resilience-lab/docs/RESILIENCE_RESEARCH.md)
-- [Validation results](pleos-resilience-lab/validation/RESILIENCE_RESULTS.txt)
-
-This is an offline research extension.
-No real vehicle integration or production
-safety guarantee is claimed.
-
-
-## Latest Implementation — Audited Edition v0.3.1
-
-**December 2, 2026 | Native Android Automotive Research Prototype**
-
-The original November 2026 technical proposal has been
-extended into a modular software research prototype.
-
-This section supersedes earlier implementation-status
-descriptions for the latest release.
-
-### Engineering Deliverables
-
-| Component | Implementation |
-|---|---|
-| Android UI | Kotlin and Jetpack Compose source |
-| Recommendation | Independent Kotlin domain engine |
-| Energy modeling | Arrival SoC and fallback reachability |
-| Data validation | Strict input and observation checks |
-| State management | Revision-bound state transitions |
-| Backend | FastAPI simulation contract |
-| Research | Synthetic availability prediction experiment |
-| Verification | Automated checks and integrity manifests |
-
-### Recorded Validation Results
-
-| Verification | Result |
-|---|---:|
-| Kotlin core check groups | 52/52 PASS |
-| API contract tests | 26/26 PASS |
-| Independent reference comparisons | 600 |
-| API boundary combinations | 120 |
-| Release manifest entries | 43/43 PASS |
-
-### Latest Application Source
-
-- [Android Engineering Edition](pleos-app-v0.3.1/)
-- [Application Documentation](pleos-app-v0.3.1/README.md)
-- [System Architecture](pleos-app-v0.3.1/docs/ARCHITECTURE.md)
-- [Algorithms](pleos-app-v0.3.1/docs/ALGORITHMS.md)
-- [API Contract](pleos-app-v0.3.1/docs/API_CONTRACT.md)
-- [AI Research](pleos-app-v0.3.1/docs/AI_RESEARCH.md)
-- [Requirements Traceability](pleos-app-v0.3.1/docs/REQUIREMENTS_TRACEABILITY.md)
-- [Release Audit](pleos-app-v0.3.1/docs/RELEASE_AUDIT.md)
-- [Supplemental Audit](pleos-app-v0.3.1/docs/SUPPLEMENTAL_AUDIT.md)
-- [Core Test Results](pleos-app-v0.3.1/validation/CORE_RESULTS.txt)
-- [API Test Results](pleos-app-v0.3.1/validation/API_RESULTS.txt)
-- [Development History](pleos-app-v0.3.1/docs/CHANGELOG.md)
-
-### Implementation Scope
-
-This release is a simulation-only research prototype.
-
-Android APK compilation, Pleos SDK integration,
-emulator acceptance testing and actual vehicle
-validation remain pending.
-
-No production AI prediction accuracy, real driving
-safety or charging availability guarantee is claimed.
-
----
-
-
-
-## Pleos Connect Android Application
-
-**New implementation milestone — December 2, 2026**
-
-The repository now includes a native Android
-prototype based on Kotlin and Jetpack Compose.
-
-- Independent Kotlin recommendation engine
-- Simulated vehicle and charger data
-- Battery energy estimation
-- Fallback-aware charging evaluation
-- Six simulation event modes
-- Fourteen passing core test groups
-
-[Android Application Source](pleos-app/)
-
-[Application Documentation](pleos-app/README.md)
-
-[Core Validation Results](pleos-app/validation/CORE_RESULTS.txt)
-
-The Android build and Pleos emulator integration
-remain pending. No live vehicle or trained AI
-model is included.
-
-
-
-### Intelligent EV Charging Decision Support
-
-![Domain](https://img.shields.io/badge/Domain-Automotive_Software-143C43)
-![Architecture](https://img.shields.io/badge/Architecture-Modular-168D88)
-![Python](https://img.shields.io/badge/Planned_Backend-Python_FastAPI-3776AB)
-![Kotlin](https://img.shields.io/badge/Planned_App-Kotlin-7F52FF)
-![AI](https://img.shields.io/badge/AI-Model_Design-168D88)
-![Status](https://img.shields.io/badge/Status-Technical_Design-D4A017)
-
-> An EV charging decision-support system designed
-> to evaluate charging risk, battery reachability,
-> and alternative charging routes.
-
-## 01. Project Overview
-
-ChargeGuardian AI is an independent automotive
-software design project.
-
-The project was prepared in November 2026
-for a Hyundai Motor Group vehicle application
-development competition.
-
-Its purpose is to support EV drivers by combining
-vehicle battery information, charging infrastructure
-data, estimated travel energy, and uncertainty-aware
-charging recommendations.
-
-The principal design concept is to evaluate not
-only whether a vehicle can reach a charging station,
-but also whether an alternative station remains
-reachable if the primary charging attempt fails.
-
-## 02. Project Information
-
-| Category | Description |
-|---|---|
-| Project | ChargeGuardian AI |
-| Date | November 15, 2026 |
-| Development type | Independent project |
-| Role | Planning and system design |
-| Domain | Automotive software and EV charging |
-| Platform target | Pleos Connect |
-| Planned frontend | Kotlin / Jetpack Compose |
-| Planned backend | Python / FastAPI |
-| Planned AI | Statistical models / LightGBM |
-| Current status | Technical design and validation planning |
-
-## 03. Problem Definition
-
-Charging station availability can change between
-the time of search and the time of arrival.
-
-A station that appears available may become occupied
-or unavailable before the driver arrives.
-
-Furthermore, distance alone does not determine
-whether a charging station is suitable.
-
-The proposed system considers:
-
-- Battery state of charge.
-- Estimated route energy consumption.
-- Charger compatibility.
-- Operating and accessibility conditions.
-- Charger status and observation freshness.
-- Alternative charging station reachability.
-- Uncertainty in external data.
-
-## 04. Core Design Principles
-
-### Arrival-Aware Availability
-
-Evaluate charging availability in the context
-of the expected arrival time.
-
-### Fallback-Aware Routing
-
-Evaluate whether another charging station remains
-reachable if the primary charging attempt fails.
-
-### Context-Aware Replanning
-
-Reassess recommendations when vehicle conditions
-or charging infrastructure observations change.
-
-### Evidence-Aware Explanation
-
-Distinguish observed information, estimated values,
-simulation inputs, and unknown data.
-
-## 05. Proposed System Architecture
+For illustration, travel energy is proportional to distance divided by efficiency, scaled by the multiplier; waiting energy is idle power multiplied by waiting duration in hours. The model converts energy to SoC using the configured capacity. `RobustEngine` implements the precise bounds, transformed scenario and eligibility checks. These assumptions are not calibrated prediction intervals or real vehicle measurements.
 
 ```mermaid
 flowchart TD
-    V[Vehicle Data Provider] --> A[Data Integration]
-    S[Charging Infrastructure Provider] --> A
-    M[Mock Data Providers] --> A
-    A --> N[Validation and Normalization]
-    N --> F[Eligibility Filter]
-    F --> E[Energy Estimator]
-    E --> R[Risk Engine]
-    R --> B[Fallback Evaluation]
-    B --> Q[Recommendation Engine]
-    Q --> U[Automotive UI]
-    U --> P[Navigation Adapter]
-    S --> D[Observation Storage]
-    D --> R
-    U --> C[Context Reassessment]
-    C --> Q
+    I[Validated synthetic input] --> E[Baseline eligibility and energy estimate]
+    E --> S[Stress-aware evaluation]
+    S --> F[Directed fallback and cumulative ETA]
+    F --> P{Policy and fixture evidence}
+    P -->|Eligible with fallback| R[PROPOSED]
+    P -->|Relaxed policy only| D[DEGRADED: no preview]
+    P -->|Invalid or insufficient evidence| B[BLOCKED]
+    R --> V[Revision-bound preview]
+    V --> A[Local acknowledgement]
+    V --> X[Invalidate: edit / expiry / conflict]
+    A --> X
 ```
 
-## 06. Planned Technology Stack
+[Engine](engineering-r4/src/RobustEngine.kt) · [Review reducer](engineering-r4/src/ReviewSession.kt) · [Input contract](engineering-r4/src/MobileR4Input.kt) · [Algorithm background](docs/ALGORITHMS.md)
 
-| Layer | Technology |
-|---|---|
-| Automotive application | Kotlin |
-| User interface | Jetpack Compose |
-| Vehicle information | Pleos Vehicle SDK |
-| Location | FusedLocation SDK / Mock |
-| Navigation | NaviHelper SDK |
-| Voice guidance | TextToSpeech SDK, subject to support |
-| Backend | Python FastAPI |
-| Initial storage | JSON / SQLite |
-| Extended storage | PostgreSQL |
-| Data processing | Pandas |
-| Statistical learning | scikit-learn |
-| Future prediction | LightGBM |
-| Version control | Git / GitHub |
+## 04. System architecture
 
-The listed SDKs and frameworks represent
-the planned development architecture.
+```mermaid
+flowchart TB
+    M[Mobile Android R5 / Compose] --> A[MobileR4Input]
+    P[Pleos Lab R6 / Compose] --> B[Bench: lab lock and lifecycle]
+    B --> A
+    W[Runtime SIL browser] --> H[Loopback HTTP / bounded JVM]
+    H --> C[LabCli]
+    C --> A
+    subgraph K[Shared Kotlin domain]
+        A --> F[MockProvider / synthetic scenario]
+        F --> R[RobustEngine + baseline Engine]
+        R --> S[ReviewSession]
+    end
+    S --> M
+    S --> B
+    S --> C
+    C --> H
+    H --> W
+    M -. independent read-only directory .-> O[Public station and weather lookup]
+    T[Host regression / HTTP / UI checks] -. verification .-> K
+```
 
-Actual vehicle integration and API support
-remain subject to verification.
+The mobile directory is separate from the synthetic recommendation pipeline. The browser creates a scripted review trace per request; it is not a persistent remote session. Pleos Lab has no network permission, vehicle telemetry or route dispatch. Its mock enable switch is not an actual parked-state detector.
 
-## 07. Recommendation Engine
+| Layer | Implementation / source |
+| --- | --- |
+| Domain and input validation | [`mobile-android-v1.0/core`](mobile-android-v1.0/core/) + [`engineering-r4/src`](engineering-r4/src/) |
+| Android mobile | [`mobile-android-v1.0/app`](mobile-android-v1.0/app/) |
+| Pleos-targeted research UI | [`pleos-app-r6/app`](pleos-app-r6/app/) |
+| Runtime SIL | [`engineering-r4/lab`](engineering-r4/lab/) — Python HTTP, HTML/CSS/JS, actual Kotlin/JVM execution |
+| Test suites | [`engineering-r4/tests`](engineering-r4/tests/) · [`pleos-app-r6/tests`](pleos-app-r6/tests/) |
+| Toolchain | JDK 17, Gradle 9.3.1, AGP 9.1.1, Kotlin Compose 2.2.10, compile SDK 37.0; R6 target SDK 34 / min SDK 28. Host CLI tested separately on JDK 21 / Kotlin JVM 2.5.0. |
 
-The proposed recommendation pipeline consists of:
+## 05. Interaction and visual identity
 
-1. Verify vehicle and charging data provenance.
-2. Exclude incompatible charging infrastructure.
-3. Check operating hours and access conditions.
-4. Estimate arrival battery state of charge.
-5. Exclude energy-infeasible candidates.
-6. Evaluate observed status and uncertainty.
-7. Evaluate alternative station reachability.
-8. Return primary and fallback recommendations.
-9. Reassess when meaningful changes occur.
+A restrained, Bauhaus-influenced visual language emphasizes numerical hierarchy, geometry and meaningful status feedback instead of decoration. The same concepts are presented through different screen layouts, rather than stretching the mobile UI to fit every platform.
 
-## 08. Mathematical Modeling
+| Feature | Implemented scope |
+| --- | --- |
+| Shared fixture input | SoC, capacity, efficiency, reserve, multiplier, connector, event and stress parameters |
+| Results | Nominal/stressed SoC, candidate and fallback fixtures, exclusion reasons, review status |
+| Review | Preview, local ACK, invalidation and expiry; no actual dispatch |
+| Pleos Lab | Wide layout at 760 dp or above; narrow two-tab layout; 56 dp primary controls; explicit laboratory lock; background/recreation resets review |
+| SIL | Scenario presets, energy bars, historical JSON export, obsolete-request cancellation, responsive viewport and themes |
 
-Estimated travel energy:
+[Current SIL](engineering-r4/README.md) · [Pleos Lab design and acceptance checklist](pleos-app-r6/validation/ACCEPTANCE.md) · [Historical static demo](browser-demo/README.md) (precomputed results, not the runtime SIL)
 
-    E_route = distance / efficiency
+## 06. Integration and troubleshooting
 
-Estimated arrival SoC:
+| Issue | Engineering response | Evidence boundary |
+| --- | --- | --- |
+| Separate recommendation implementations | Shared core and common adapter | Host parity, Android compilation |
+| Late, stale or conflicting state | Immutable snapshots, revisions, local review expiry, input invalidation | Boundary and browser tests |
+| Loopback page rejected | Permit top-level document navigation; retain restrictive API/Origin policy | HTTP and Chromium tests |
+| Excess JVM work | Bounded connections and engine slots, request timeouts | Source and bounded test; no ECU timing claim |
+| Missing Android SDK package | Install command-line tools; discover `platforms;android-37.0` | Mac build transcript |
+| Gradle 9 discovers no JUnit tests | Explicit executable Kotlin check dependencies, scoped empty-discovery setting | Successful core check, Lint and APK build |
+| Pleos integration risk | Separate additive R6 project referencing existing core; no vendor SDK dependency | Host checks and generic Android build, not Pleos certification |
 
-    SoC_arrival = SoC_initial
-                  - 100 * E_route / E_usable
+[Engineering decisions](engineering-r4/docs/ENGINEERING_RECORD.md) · [R5 integration ADRs](engineering-r4/docs/INTEGRATION_R5.md) · [Traceability](engineering-r4/docs/TRACEABILITY.md)
 
-Fallback feasibility condition:
+## 07. Verification evidence
 
-    E_remaining_A >= E_A_to_B + E_reserve
+Previously recorded local results (2026-12-09, before final closeout):
 
-These equations define a simplified design model.
-They do not establish real-world driving safety.
+| Verification | Recorded result | Scope |
+| --- | ---: | --- |
+| Baseline core + mobile + r4 + r5 + R6 Lab | **103/103 groups PASS** | Executable Kotlin host checks (60 + 13 + 16 + 5 + 9) |
+| HTTP integration | **8/8 PASS** | Local runtime SIL |
+| Fixed comparison / seeded stress | 1,212 / 20,000 cases | Synthetic fixtures, not independent real journeys |
+| Adapter parity | 4,848 combinations | 12 events × 4 plugs × 101 integer SoC values; common code, not independent prediction accuracy |
+| Mobile R5 build / Lint / debug signature | PASS | Local Mac build, 63 s |
+| Pleos Lab R6 build / Lint / debug signature | PASS | Local Mac build, 28 s |
+| Chromium SIL acceptance | PASS | Recorded R5 macOS sequence: Kotlin request, ACK trace, invalidation, expiry, outage, themes, mobile viewport |
 
-## 09. Illustrative Scenario
+### Final local run outcomes
 
-Assumed simulation inputs:
+| Check | Status |
+| --- | --- |
+| Host and Chromium | PASS |
+| Mobile R5 build | PASS |
+| Pleos Lab R6 build | PASS |
+| Bounded SIL repetition | PASS |
+| Generic Android emulator boot | PASS |
+| Mobile-R5 initial launch | PASS |
+| Mobile-R5 UI parity | PASS |
+| Mobile-R5 local ACK | PASS |
+| Mobile-R5 expiry | PASS |
+| Mobile-R5 process check | PASS |
+| Pleos-Lab-R6 initial launch | PASS |
+| Pleos-Lab-R6 UI parity | PASS |
+| Pleos-Lab-R6 local ACK | PASS |
+| Pleos-Lab-R6 expiry | PASS |
+| Pleos-Lab-R6 background relock | PASS |
+| Pleos-Lab-R6 process check | PASS |
+| Official Pleos environment | NOT TESTED |
+| Full manual UI / long-duration soak | NOT TESTED |
 
-| Variable | Value |
-|---|---:|
-| Initial battery SoC | 32% |
-| Usable battery capacity | 60 kWh |
-| Estimated efficiency | 5 km/kWh |
-| Distance to primary station | 18 km |
-| Additional fallback distance | 12 km |
-| Assumed reserve | 10% |
+[Final local verification record](pleos-app-r6/validation/FINAL_LOCAL_VERIFICATION.md) · [R6 host evidence](pleos-app-r6/validation/HOST_RESULTS.txt) · [R5 Android build](engineering-r4/validation/ANDROID_R5_BUILD_20261209.md) · [R5 browser acceptance](engineering-r4/validation/BROWSER_R5_MACOS_20261209.md) · [R5 CI](https://github.com/Dohyunee22/ChargeGuardian-Automotive-Intelligence/actions/runs/48277884869)
 
-Illustrative calculation:
+The final record is generated from actual script outcomes, not a planned test list. Local debug APK hashes, bounded SIL latency and emulator outcomes are recorded only where observed. A passing build does not imply successful runtime interaction. Generic Android emulator acceptance is not official Pleos compatibility. No long-duration soak, real-world performance, user study, functional safety, live charger availability or trained AI accuracy is established.
 
-| Stage | Estimated result |
-|---|---:|
-| Energy consumed to Station A | 3.6 kWh |
-| Arrival SoC at Station A | 26% |
-| Additional energy to Station B | 2.4 kWh |
-| Arrival SoC at Station B | 22% |
-| Remaining margin above reserve | 12 percentage points |
+## 08. Build and reproduce
 
-This is a hypothetical calculation, not
-a measurement from a real vehicle.
+Use the full repository with JDK 17, the pinned Gradle distribution and the configured Android SDK. For host/SIL tests use the Kotlin CLI and Python 3; optional browser checks require Playwright and Chromium. Build Android projects sequentially because both reference the same core module.
 
-Energy feasibility alone does not establish
-charging station availability.
+```bash
+# From repository root — host + HTTP regression
+bash pleos-app-r6/scripts/check.sh
 
-## 10. Data Engineering
+# Optional real browser acceptance (Playwright/Chromium installed)
+CG_BROWSER_TEST=1 bash pleos-app-r6/scripts/check.sh
 
-The design separates station-level metadata
-from individual charger observations.
+# Runtime SIL (open the printed loopback address locally)
+bash engineering-r4/scripts/run-lab.sh 8766
+```
 
-Three time concepts are distinguished:
+```bash
+# From repository root; configured Gradle on PATH
+(cd mobile-android-v1.0 && gradle --no-daemon :core:check :app:lintDebug :app:assembleDebug)
+(cd pleos-app-r6 && gradle --no-daemon :core:check :app:lintDebug :app:assembleDebug)
+```
 
-- status_changed_at
-- fetched_at
-- last_observed_at
+[Bounded SIL repetition test](pleos-app-r6/scripts/endurance.py) · [R6 host workflow](.github/workflows/chargeguardian-r6-lab.yml) · [Final build/browser workflow](.github/workflows/chargeguardian-final-r6.yml) (configuration is not proof of a successful remote run; consult [Actions](https://github.com/Dohyunee22/ChargeGuardian-Automotive-Intelligence/actions)). No public APK or SDK credentials are required. Use development emulators only.
 
-A successful API request does not establish
-that every charger has been recently observed.
+## 09. Engineering history
 
-Unknown and incomplete information is
-represented explicitly.
+| Milestone | Scope |
+| --- | --- |
+| Original technical design | [Requirements](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [data engineering](docs/DATA_ENGINEERING.md), [AI research plan](docs/AI_MODEL.md) |
+| Audited v0.3.1 | [Historical native source and verification](pleos-app-v0.3.1/) |
+| Resilience / Assurance / Portfolio R3 | [Resilience](pleos-resilience-lab/) · [Assurance R2](pleos-assurance-lab-r2/) · [Portfolio R3](pleos-portfolio-r3/) |
+| R4 | Stress-aware fallback and revision-bound review; runtime Kotlin SIL |
+| R5 | Android integration, shared input contract, redesigned runtime SIL, local Android build and browser evidence |
+| R6 | Additive Pleos-targeted offline Lab, lifecycle/lock adapter and shared validation; final closeout records |
 
-## 11. AI Development Strategy
+[Previous root README — archived in Git at R5 baseline](https://github.com/Dohyunee22/ChargeGuardian-Automotive-Intelligence/blob/67d72d7/README.md) · [Original changelog](CHANGELOG.md) · [Contribution scope](CONTRIBUTIONS.md)
 
-The initial recommendation system is designed
-as a deterministic rule-based engine.
+## 10. Research and deployment boundaries
 
-A future machine-learning model would estimate
-charger availability at the expected arrival time.
-
-Planned model evaluation includes:
-
-- State-transition probability baseline.
-- LightGBM comparison.
-- Chronological train-validation splitting.
-- Brier score.
-- Probability calibration.
-- Data leakage prevention.
-
-Charging availability and actual charging
-success are treated as distinct outcomes.
-
-No trained AI model or measured prediction
-accuracy is claimed at the current stage.
-
-## 12. Automotive UX and Safety
-
-The application design separates parked
-and driving-restricted interface states.
-
-Detailed comparison and configuration
-are intended for parked operation.
-
-In-motion information and navigation requests
-remain subject to platform policy and user approval.
-
-No vehicle motion control or physical charging
-equipment control is included.
-
-## 13. Reliability and Exception Handling
-
-The proposed exception policy covers:
-
-- Missing battery information.
-- Unsupported vehicle SDK capabilities.
-- Unavailable or stale location data.
-- Public API timeouts.
-- Incomplete charger observations.
-- No eligible charging station.
-- Insufficient fallback energy.
-- Navigation request failure.
-- Repeated recommendation changes.
-
-Unknown conditions are reported rather than
-converted into unsupported certainty.
-
-## 14. Technical Documentation
-
-- [Requirements](docs/REQUIREMENTS.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Algorithms](docs/ALGORITHMS.md)
-- [Data Engineering](docs/DATA_ENGINEERING.md)
-- [AI Model Design](docs/AI_MODEL.md)
-- [Vehicle Integration](docs/VEHICLE_INTEGRATION.md)
-- [Automotive UX](docs/UX_DESIGN.md)
-- [Engineering Decisions](docs/ENGINEERING_DECISIONS.md)
-- [Validation Plan](validation/TEST_PLAN.md)
-- [Development Roadmap](docs/ROADMAP.md)
-- [Limitations](docs/LIMITATIONS.md)
-- [Individual Contributions](CONTRIBUTIONS.md)
-
-## 15. Individual Contributions
-
-This independent project covers:
-
-- Product concept and problem definition.
-- Functional and non-functional requirements.
-- Automotive software architecture.
-- Mathematical energy modeling.
-- Charging recommendation algorithm design.
-- Data integration architecture.
-- AI modeling and evaluation strategy.
-- Vehicle SDK integration planning.
-- User interface and exception policy design.
-- Functional verification planning.
-- Technical documentation.
-
-## 16. Development Status
-
-The documented design milestone includes:
-
-- Technical design specification.
-- Application concept.
-- Proposed system architecture.
-- Mathematical recommendation model.
-- Data engineering design.
-- Interface concept.
-- Twelve planned validation scenarios.
-
-Application implementation, vehicle integration,
-live infrastructure data collection and AI model
-training remain separate development milestones.
-
-## 17. Related Engineering Projects
-
-- [Accessible Dial](https://github.com/Dohyunee22/Accessible-Dial)
-- [FPGA Digital Door Lock](https://github.com/Dohyunee22/FPGA-Digital-Door-Lock)
-
----
-
-Independent Engineering Design Portfolio / 2026
-
-This repository is an independent technical
-design summary, not an official Hyundai Motor
-Group product or an approved driving tool.
+This is independent software research, not an OEM-affiliated product. The original predictive AI and vehicle integration designs remain research plans; no trained model is claimed in the shared R6 engine. Official Pleos SDK access, platform restrictions, official emulator compatibility, app distribution and real vehicle validation are separate, unverified scopes. No actual vehicle telemetry or control is provided by the Pleos Lab. Keep the SIL loopback-only; do not deploy it as a public service. The final automation publishes source and sanitized verification summaries on the R6 development branch only; no merge, force push, public debug APK or release.
