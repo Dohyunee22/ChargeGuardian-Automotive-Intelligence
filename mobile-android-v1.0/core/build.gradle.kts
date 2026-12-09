@@ -33,3 +33,11 @@ val mobileChecks by tasks.registering(JavaExec::class) {
     mainClass.set("com.chargeguardian.core.MobileChecksKt")
 }
 tasks.named("check") { dependsOn(mobileChecks) }
+
+
+// CG_R5_GRADLE9_TEST_DISCOVERY_FIX
+// Host verification uses executable Kotlin checks, not JUnit.
+tasks.named<Test>("test") {
+    dependsOn(hostChecks, mobileChecks, r4Checks, integrationChecks)
+    failOnNoDiscoveredTests.set(false)
+}
