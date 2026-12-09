@@ -49,15 +49,34 @@ jobs:
           test "$expected" = "$actual"
           unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/gradle-9.3.1/bin" >> "$GITHUB_PATH"
-          if [ ! -f "$ANDROID_HOME/platforms/android-37.0/android.jar" ] && [ ! -f "$ANDROID_HOME/platforms/android-37/android.jar" ]; then
-            sdkmanager --list > "$RUNNER_TEMP/sdk-packages.txt"
-            if grep -Eq 'platforms;android-37[.]0[[:space:]]' "$RUNNER_TEMP/sdk-packages.txt"; then
-              sdkmanager 'platforms;android-37.0'
-            else
-              sdkmanager 'platforms;android-37'
-            fi
+          # Isolated Android SDK for runners without preinstalled tools.
+          export ANDROID_HOME="$RUNNER_TEMP/chargeguardian-android-sdk"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fLsS --retry 3 https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip -o "$RUNNER_TEMP/android-cli.zip"
+          echo "4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583  $RUNNER_TEMP/android-cli.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/android-cli.zip" -d "$ANDROID_HOME/cmdline-tools"
+          mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$SDKMANAGER"
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --version
+          # The project already uses the Android SDK under its accepted license terms.
+          # yes can get SIGPIPE after sdkmanager finishes; check sdkmanager's status.
+          (set +o pipefail; yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses)
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --list > "$RUNNER_TEMP/sdk-packages.txt"
+          if grep -Eq '^[[:space:]]*platforms;android-37[.]0[[:space:]]' "$RUNNER_TEMP/sdk-packages.txt"; then
+            platform='platforms;android-37.0'
+          elif grep -Eq '^[[:space:]]*platforms;android-37[[:space:]]' "$RUNNER_TEMP/sdk-packages.txt"; then
+            platform='platforms;android-37'
+          else
+            echo "Required Android SDK platform unavailable" >&2
+            exit 1
           fi
-          sdkmanager 'build-tools;36.0.0'
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "$platform" 'build-tools;36.0.0' 'platform-tools'
+          test -s "$ANDROID_HOME/platforms/${platform#platforms;}/android.jar"
+          test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          printf 'ANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\n' "$ANDROID_HOME" "$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+          printf '%s\n%s\n' "$ANDROID_HOME/cmdline-tools/latest/bin" "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
       - name: Mobile APK and lint
         working-directory: mobile-android-v1.0
         run: gradle --no-daemon :core:check :app:lintDebug :app:assembleDebug

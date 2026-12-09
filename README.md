@@ -161,6 +161,11 @@ Previously recorded local results (2026-12-09, before final closeout):
 
 The final record is generated from actual script outcomes, not a planned test list. Local debug APK hashes, bounded SIL latency and emulator outcomes are recorded only where observed. A passing build does not imply successful runtime interaction. Generic Android emulator acceptance is not official Pleos compatibility. No long-duration soak, real-world performance, user study, functional safety, live charger availability or trained AI accuracy is established.
 
+
+### Hosted CI provisioning
+
+The initial R6 hosted build failed at SDK provisioning (`sdkmanager: command not found`, exit 127), after the host/browser step. The workflow now installs Google's version-pinned Linux command-line tools, verifies their SHA-256, configures an isolated SDK root and validates required packages before the two Android builds. This is a configuration correction, not a remote PASS assertion. [Original failed run](https://github.com/Dohyunee22/ChargeGuardian-Automotive-Intelligence/actions/runs/48284798900) · [Current R6 workflow runs](https://github.com/Dohyunee22/ChargeGuardian-Automotive-Intelligence/actions/workflows/chargeguardian-final-r6.yml?query=branch%3Aengineering%2Fr6-pleos-lab-20261209).
+
 ## 08. Build and reproduce
 
 Use the full repository with JDK 17, the pinned Gradle distribution and the configured Android SDK. For host/SIL tests use the Kotlin CLI and Python 3; optional browser checks require Playwright and Chromium. Build Android projects sequentially because both reference the same core module.

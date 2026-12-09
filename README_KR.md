@@ -161,6 +161,11 @@ flowchart TB
 
 최종 기록은 실제 스크립트 결과를 반영한다. APK 해시, 제한된 SIL 응답 시간, 에뮬레이터 결과는 관측된 경우에만 기록한다. 빌드 성공과 앱 조작 성공은 다르며 일반 Android 에뮬레이터 검증은 Pleos 공식 호환성 검증이 아니다. 장시간 내구성, 실제 차량 성능, 사용자 접근성 시험, 기능 안전성, 실시간 충전소 가용성 및 학습 모델 정확도를 입증하지 않는다.
 
+
+### 원격 CI 환경 구성
+
+초기 R6 원격 빌드는 호스트·브라우저 단계 이후 SDK 준비 단계에서 `sdkmanager: command not found` (종료 코드 127)로 실패했다. 수정된 워크플로는 버전이 지정된 Google Linux 명령줄 도구를 설치하고 SHA-256을 검증하며, 독립 SDK 경로와 필수 패키지를 확인한 뒤 두 Android 앱을 빌드한다. 설정 수정 자체는 원격 CI 성공을 의미하지 않는다. [초기 실패 기록](https://github.com/Dohyunee22/ChargeGuardian-Automotive-Intelligence/actions/runs/48284798900) · [현재 R6 워크플로 결과](https://github.com/Dohyunee22/ChargeGuardian-Automotive-Intelligence/actions/workflows/chargeguardian-final-r6.yml?query=branch%3Aengineering%2Fr6-pleos-lab-20261209).
+
 ## 08. 실행 및 재현
 
 전체 저장소와 JDK 17, 지정 Gradle, Android SDK 환경이 필요하다. 호스트/SIL은 Kotlin CLI 및 Python 3을 사용하고 브라우저 시험은 Playwright/Chromium이 필요하다. 두 앱은 같은 core를 참조하므로 순차 빌드한다.
