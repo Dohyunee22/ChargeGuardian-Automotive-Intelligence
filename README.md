@@ -1,5 +1,15 @@
 # ChargeGuardian AI
 
+## Engineering r5 — integrated Android + runtime SIL
+
+The mobile simulation tab now directly compiles and calls the shared r4 Kotlin engine and review reducer. The local browser lab uses the same bounded vehicle/stress input adapter, with redesigned status, energy comparison, scenario presets, fault trace and simulation JSON export. Loopback-only access remains enforced; top-level navigation to the local document is permitted. Existing online directory and historical Pleos/static demo releases are preserved.
+
+- [Integration architecture, ADRs and validation boundaries](engineering-r4/docs/INTEGRATION_R5.md)
+- [Host integration test transcript](engineering-r4/validation/INTEGRATION_RESULTS.txt) · [Browser status](engineering-r4/validation/BROWSER_INTEGRATION_STATUS.txt)
+- [Android source and build instructions](mobile-android-v1.0/README.md) · [Runtime SIL](engineering-r4/README.md)
+
+Source-integrated, simulation-only. Android APK/device acceptance and live vehicle/charger integration are not claimed. The r4 entry and older releases below are historical records.
+
 <!-- CG_ENGINEERING_R4 -->
 ## Engineering r4 — stress-aware fallback and decision integrity
 
@@ -16,28 +26,28 @@ Simulation only. Browser acceptance was blocked in the test environment; Android
 
 
 <!-- CG_MOBILE_V1 -->
-## Connected Intelligence — Android Mobile v1.0
+## Connected Intelligence — Android Mobile (v1.0 baseline / r5 integration)
 
 Native Android research application for offline vehicle simulation and read-only online data exploration. The mobile application is separate from the Pleos Automotive prototype and browser demonstration.
 
 | Engineering component | Implementation scope |
 |---|---|
 | Vehicle input | Manual SoC, usable capacity, efficiency, reserve, consumption multiplier and connector type |
-| Simulation | On-device Kotlin engine, 12 synthetic scenarios, fallback evaluation |
+| Simulation | Shared r4 Kotlin source, 12 synthetic scenarios, stress policy, fallback evaluation and local review |
 | Station directory | User-selected public city-centre areas, OpenStreetMap/Overpass, exact connector-tag matching |
 | Regional weather | Open-Meteo model data; independent from synthetic energy estimates |
 | Interface | Dark, White and High Contrast themes; mobile scroll layout |
 | Privacy | No GPS permission, no embedded API credentials, no vehicle-control APIs |
 | Platform | API 37 target configuration, minSdk 28; Android build and device acceptance pending |
 
-**Recorded host validation:** 60 core check groups and 13 mobile check groups passed. The current macOS build attempt has verified JDK 17 but stopped before Android compilation because the SDK Command-line Tools are not installed or not detected. No APK or device acceptance is claimed.
+**Recorded v1.0 baseline host validation:** 60 core check groups and 13 mobile check groups passed. The current macOS build attempt has verified JDK 17 but stopped before Android compilation because the SDK Command-line Tools are not installed or not detected. No APK or device acceptance is claimed.
 
 - [Mobile source and build instructions](mobile-android-v1.0/README.md)
 - [Data boundary and privacy](mobile-android-v1.0/docs/DATA_AND_PRIVACY.md)
 - [Device acceptance checklist](mobile-android-v1.0/docs/ACCEPTANCE.md)
 - [Recorded host test results](mobile-android-v1.0/validation/CORE_RESULTS.txt)
 - [Build status](mobile-android-v1.0/validation/BUILD_STATUS.txt)
-- [macOS APK build helper (requires original source ZIP)](mobile-android-v1.0/scripts/build-apk-from-archive-macos.sh)
+- [Archived v1.0 macOS APK build helper (requires original v1.0 ZIP)](mobile-android-v1.0/scripts/build-apk-from-archive-macos.sh)
 
 Map directory metadata does not establish charger availability, actual driving range, or verified compatibility. Use the research simulator only in a non-driving setting. Native Android/Pleos execution and live service integration require separate validation.
 <!-- END_CG_MOBILE_V1 -->

@@ -23,3 +23,11 @@
 - Added revision-bound local preview/acknowledgement and runtime Kotlin SIL.
 - Added reproducible host/HTTP checks, source hashes, ADR, traceability and CI configuration.
 - Preserved previous Android, Pleos and browser-demo sources; platform and browser acceptance remain unverified.
+
+## 2026-12-09 - Engineering r5 (Android source integration + SIL)
+
+- Directly compile shared r4 Kotlin sources into the native mobile core; use the same bounded input adapter in Android and CLI.
+- Add stress controls, local preview/ACK, expiry, and input invalidation to the existing Compose simulation tab.
+- Redesign runtime SIL, fix overly restrictive navigation policy, bound HTTP/JVM work, and add full vehicle inputs and simulation trace export.
+- Preserve online directory, baseline engine, previous releases, and contribution records.
+- Add host integration and HTTP navigation tests; Android build/device and browser status are tracked separately.

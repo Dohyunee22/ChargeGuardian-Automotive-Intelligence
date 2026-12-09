@@ -22,3 +22,12 @@ Host result is not Android or production verification. Run the following after G
 | M16 | Kill and restart app | No automatic network query on restart |
 
 All device tests remain pending. No claim of production readiness or certified safety.
+
+
+## r5 integration acceptance (pending device test)
+
+- Open full repository project with shared source directory; Gradle core checks, lint and debug APK build must pass.
+- Default 32% / 60 kWh / 5 km/kWh / 10% reserve / multiplier 1 / 20% stress / 10 min wait / 1.5 kW: compare default CLI result with Android result (primary stressed 24.8%).
+- Validate every input field, all twelve events, strict/relaxed fallback, blocked and degraded cases, and reset after changing a field or leaving the simulation tab.
+- Preview only proposed candidates; acknowledge once within 30 seconds. After expiry and after backgrounding, no outdated preview may be accepted. Confirm no real vehicle action.
+- Verify Dark, White and Contrast, touch targets, portrait scrolling, screen reader announcements, and read-only online directory independence.

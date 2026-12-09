@@ -2,10 +2,14 @@
 
 Native Android mobile research application. Separate from the Pleos vehicle prototype, with a shared deterministic Kotlin simulation engine, editable vehicle inputs, and an explicitly separate online charging-station directory.
 
+## r5 integration (mobile v1.1 source)
+
+Open this folder **inside the full repository**, not as a standalone copy. The core Gradle module includes `../engineering-r4/src` relative to the mobile project root. The simulation tab now directly executes `MobileR4Input`, `RobustEngine` and `ReviewSession`, with explicit local evaluation, preview and ACK, input invalidation and 30-second expiry. Existing directory/weather functions are unchanged. The v1.0 standalone archive helper is historical; for r5 use `bash scripts/build-mobile.sh` from the repository project. No APK build or device acceptance is claimed. See [r5 integration record](../engineering-r4/docs/INTEGRATION_R5.md).
+
 ## Features
 
 - Editable synthetic battery SoC, usable capacity, efficiency, reserve, consumption multiplier, and connector type.
-- Twelve offline synthetic events and an on-device fallback evaluation with exclusion reasons.
+- Twelve offline synthetic events, stress-aware on-device fallback evaluation, exclusion reasons and local review.
 - Manual selection of eight public Korean city-centre search areas (2 km radius, maximum 150 returned map objects).
 - OpenStreetMap directory via Overpass: operator, opening-hours tags, access tags, address when available, and exact connector tag filtering (CCS1, CCS2, AC1, AC2).
 - Missing socket metadata is UNKNOWN, never inferred compatible or incompatible. The directory does not rank actual driving routes or guarantee availability.

@@ -3,6 +3,7 @@ package com.chargeguardian.mobile
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -23,6 +24,7 @@ import androidx.compose.ui.unit.sp
 import com.chargeguardian.core.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
@@ -50,13 +52,12 @@ class MainActivity:ComponentActivity(){
     var theme by rememberSaveable{mutableStateOf(0)}; var tab by rememberSaveable{mutableStateOf(0)}
     val input=MobileInput(soc,capacity,efficiency,reserve,multiplier,plug)
     val v=remember(input){input.vehicle()}
-    val result=remember(input,event){input.fixture(event)?.let(Engine::evaluate)}
     MaterialTheme(colorScheme=when(theme){1->White;2->Contrast;else->Dark}){
         Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background){
             Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
                 Text("C H A R G E G U A R D I A N",color=MaterialTheme.colorScheme.primary,fontSize=12.sp,fontWeight=FontWeight.Bold)
                 Text("Connected Intelligence",fontSize=29.sp,fontWeight=FontWeight.Bold)
-                Text("MOBILE LAB  /  01",letterSpacing=2.sp,fontSize=12.sp)
+                Text("MOBILE LAB  /  R4",letterSpacing=2.sp,fontSize=12.sp)
                 Text("정차 상태에서 사용하는 연구용 앱입니다. 차량 입력은 수동 가정값이며 실제 운행·충전 가능성을 보장하지 않습니다.",fontSize=13.sp)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)){
                     listOf("차량 입력","시뮬레이션","충전소 검색").forEachIndexed{i,name->FilterChip(selected=tab==i,onClick={tab=i},label={Text(name,fontSize=11.sp)},modifier=Modifier.weight(1f).heightIn(min=48.dp))}
@@ -77,21 +78,56 @@ class MainActivity:ComponentActivity(){
                         Text("실제 충전소·도로 정보와 연결되지 않는 고정 실험 데이터")
                         Event.values().forEach{e->FilterChip(selected=event==e,onClick={eventName=e.name},label={Text(e.title)},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp))}
                     }
-                    Panel("03  가상 추천 결과"){
-                        val c=result?.primary
-                        if(c==null)Text(result?.warning?:"차량 입력을 확인하세요") else {
-                            Text(c.station.name,fontSize=28.sp,fontWeight=FontWeight.Bold);Text("가상 도착 잔량 ${fmt(c.arrival)}%",fontSize=26.sp,color=MaterialTheme.colorScheme.primary);Text(c.reason)
-                            HorizontalDivider();val f=c.fallback
-                            if(f==null)Text("현재 가상 조건에서 대체 후보 없음") else {Text("대체 후보 ${f.station.name}",fontWeight=FontWeight.Bold);Text("가상 도착 잔량 ${fmt(f.arrival)}% · 추가 ${fmt(f.distance)} km")}
-                        }
-                        result?.excluded?.forEach{(id,reason)->Text("$id · $reason",fontSize=12.sp)}
-                    }}
+                    R4SimulationPanel(input,event)
+                    }
                     2->OnlinePanel(plug)
                 }
                 Panel("DISPLAY") { Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf("Dark","White","Contrast").forEachIndexed{i,t->FilterChip(selected=theme==i,onClick={theme=i},label={Text(t,fontSize=12.sp)},modifier=Modifier.weight(1f))}} }
                 Text("Android mobile · independent research prototype",fontSize=11.sp)
             }
         }
+    }
+}
+/** Local review only; no navigation, charging or vehicle dispatch. State resets on any input change. */
+@Composable private fun R4SimulationPanel(input:MobileInput,event:Event){
+    var extra by rememberSaveable{mutableStateOf("20")};var wait by rememberSaveable{mutableStateOf("10")};var idle by rememberSaveable{mutableStateOf("1.5")};var strict by rememberSaveable{mutableStateOf(true)}
+    val model=MobileR4Input(input,event,extra,wait,idle,strict)
+    val valid=remember(model){model.review(1)!=null}
+    var state by remember(model){mutableStateOf(ReviewState())}
+    val active=state.input!=null && state.event in setOf(ReviewEvent.APPLIED,ReviewEvent.DUPLICATE,ReviewEvent.PREVIEWED,ReviewEvent.ACKNOWLEDGED)
+    fun now()=SystemClock.elapsedRealtime()/1000L
+    LaunchedEffect(state.input?.revision,state.acceptedAt,active){
+        while(active){delay(1000);state=ReviewSession.tick(state,now());if(state.event==ReviewEvent.EXPIRED)break}
+    }
+    Panel("03  R4 · ENERGY STRESS"){
+        Field("추가 주행 소비 (%)",extra){extra=it};Field("실패 후 대기 (분)",wait){wait=it};Field("대기 소비 (kW)",idle){idle=it}
+        Row { Checkbox(checked=strict,onCheckedChange={strict=it});Text("대체 경로 필수",modifier=Modifier.padding(top=14.dp)) }
+        Text("가상 정책 · 추가 소비 0~100%, 대기 0~120분, 0~10 kW. 운행 판단에는 사용하지 않습니다.",fontSize=12.sp)
+        Button(enabled=valid,onClick={val next=(state.input?.revision?:0)+1;model.review(next)?.let{state=ReviewSession.accept(state,it,now())}},modifier=Modifier.fillMaxWidth()){Text("Kotlin 엔진 평가")}
+        if(!valid)Text("입력 범위를 확인하세요.",color=MaterialTheme.colorScheme.error)
+    }
+    Panel("04  DECISION / REVIEW"){
+        val r=state.result
+        Text(if(state.input==null)"새 입력 · 평가 대기" else "${state.event.name} / ${r?.decision?.name?:"—"}",fontWeight=FontWeight.Bold)
+        if(!active && state.input!=null)Text("검토 무효화 · 다시 평가하세요",color=MaterialTheme.colorScheme.error)
+        if(r!=null && active){
+            Text(r.reason,fontSize=12.sp)
+            r.choices.forEach{c->
+                HorizontalDivider();Text("Station ${c.id} · ${c.risk}",fontWeight=FontWeight.Bold,fontSize=20.sp)
+                Text("명목 ${fmt(c.nominalArrival)}% / 스트레스 ${fmt(c.stressedArrival)}%")
+                LinearProgressIndicator(progress={ (c.stressedArrival/100).toFloat().coerceIn(0f,1f) },modifier=Modifier.fillMaxWidth())
+                Text(c.backupId?.let{"대체 $it · ${fmt(c.backupArrival!!)}% · 누적 ${c.backupTotalMinutes}분"}?:"대체 후보 없음")
+            }
+            r.excluded.forEach{(id,reason)->Text("$id · $reason",fontSize=12.sp)}
+            val c=r.primary
+            if(c!=null && r.decision==Decision.PROPOSED && !state.acknowledged){
+                Button(onClick={state=ReviewSession.preview(state,state.input!!.revision,c.id,now())},enabled=state.token==null,modifier=Modifier.fillMaxWidth()){Text("가상 추천 검토")}
+                val token=state.token
+                OutlinedButton(onClick={if(token!=null)state=ReviewSession.acknowledge(state,token,now())},enabled=token!=null,modifier=Modifier.fillMaxWidth()){Text("검토 확인 (ACK)")}
+            }
+            if(state.acknowledged)Text("검토 확인 완료 · 실제 차량 명령 없음",color=MaterialTheme.colorScheme.primary)
+        }
+        Text("검토 유효기간 30초 · 입력 변경 시 초기화 · ACK는 사용자 확인만 의미",fontSize=12.sp)
     }
 }
 @Composable private fun OnlinePanel(plug:Plug){

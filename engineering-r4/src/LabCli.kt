@@ -9,11 +9,14 @@ object LabCli {
         return """{"mode":"SIMULATION","engine":"r4","decision":${q(r.decision.name)},"reason":${q(r.reason)},"nearest":${r.nearest?.let{q(it)}?:"null"},"choices":[$cs],"excluded":{$es}}"""
     }
     @JvmStatic fun main(args:Array<String>) {
-        require(args.size==7) { "soc event extraPercent waitMinutes idleKw requireFallback sequence" }
+        require(args.size==7 || args.size==12) { "soc event extraPercent waitMinutes idleKw requireFallback sequence" }
         val soc=args[0].toDouble(); val e=Event.valueOf(args[1]); val p=StressPolicy(args[2].toInt(),args[3].toInt(),args[4].toDouble(),requireFallback=args[5].toBooleanStrict())
         require(soc.isFinite()&&soc in 0.0..100.0&&p.valid())
-        val fixture=MockProvider.get(soc,e)
-        val input=ReviewInput(1,fixture,p)
+        val input=if(args.size==7) ReviewInput(1,MockProvider.get(soc,e),p) else {
+            val v=MobileInput(args[0],args[7],args[8],args[9],args[10],Plug.valueOf(args[11]))
+            requireNotNull(MobileR4Input(v,e,args[2],args[3],args[4],p.requireFallback).review(1)) { "Invalid vehicle or policy" }
+        }
+        val fixture=input.scenario
         val a=ReviewSession.accept(ReviewState(),input,0)
         val id=a.result!!.primary?.id ?: "NONE"
         val b=ReviewSession.preview(a,1,id,1)

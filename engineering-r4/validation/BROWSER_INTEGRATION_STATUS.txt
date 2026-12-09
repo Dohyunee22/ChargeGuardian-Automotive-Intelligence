@@ -1,0 +1,4 @@
+Browser integration check attempted: Chromium/Playwright
+BLOCKED: net::ERR_BLOCKED_BY_ADMINISTRATOR during loopback navigation in the test environment.
+No rendered UI, download, keyboard, responsive layout, or Safari acceptance claim. HTTP endpoint/host tests passed separately.
+Run CG_BROWSER_TEST=1 bash engineering-r4/scripts/check.sh on a supported local setup.

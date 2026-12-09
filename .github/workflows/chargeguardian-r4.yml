@@ -3,12 +3,12 @@ on:
   push:
     paths:
       - 'engineering-r4/**'
-      - 'mobile-android-v1.0/core/src/**'
+      - 'mobile-android-v1.0/**'
       - '.github/workflows/chargeguardian-r4.yml'
   pull_request:
     paths:
       - 'engineering-r4/**'
-      - 'mobile-android-v1.0/core/src/**'
+      - 'mobile-android-v1.0/**'
       - '.github/workflows/chargeguardian-r4.yml'
   workflow_dispatch:
 permissions:

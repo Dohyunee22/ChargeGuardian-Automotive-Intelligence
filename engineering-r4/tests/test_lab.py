@@ -30,6 +30,20 @@ class LabTests(unittest.TestCase):
     def test_invalid_input(self):
         for kw in [dict(soc='NaN'),dict(extra='101'),dict(wait='-1'),dict(idle='Infinity'),dict(event='REAL'),dict(sequence='BAD'),dict(strict='1')]:self.assertEqual(self.evaluate(**kw)[0],400)
         self.assertEqual(self.get('/evaluate?soc=1&soc=2')[0],400)
+    def test_expanded_mobile_inputs(self):
+        full=dict(capacity='60',efficiency='5',reserve='10',multiplier='1',plug='CCS1')
+        status,body,_=self.evaluate(**full);self.assertEqual(status,200);self.assertEqual(json.loads(body),json.loads(self.evaluate()[1]))
+        changed=dict(full,capacity='120');status,body,_=self.evaluate(**changed);self.assertEqual(status,200);self.assertAlmostEqual(json.loads(body)['choices'][0]['stressed'],28.4)
+        status,_,_=self.evaluate(**dict(full,idle='0.00001'));self.assertEqual(status,200)
+        for k,v in [('capacity','0'),('efficiency','NaN'),('reserve','101'),('multiplier','4'),('plug','REAL')]:self.assertEqual(self.evaluate(**dict(full,**{k:v}))[0],400)
+    def test_navigation_and_localhost(self):
+        self.assertEqual(self.get('/',{'Sec-Fetch-Site':'cross-site','Sec-Fetch-Mode':'navigate','Sec-Fetch-Dest':'document'})[0],200)
+        self.assertEqual(self.get('/',{'Host':f'localhost:{self.s.server_port}'})[0],200)
+        self.assertEqual(self.get('/health')[0],200)
+        for path in ['/evaluate','/app.js','/health']:
+            self.assertEqual(self.get(path,{'Sec-Fetch-Site':'cross-site','Sec-Fetch-Mode':'navigate','Sec-Fetch-Dest':'document'})[0],403)
+            self.assertEqual(self.get(path,{'Origin':'https://example.com'})[0],403)
+            self.assertEqual(self.get(path,{'Sec-Fetch-Site':'same-site'})[0],403)
     def test_origin_and_paths(self):
         self.assertEqual(self.get('/',{'Host':'evil.test'})[0],403);self.assertEqual(self.get('/',{'Sec-Fetch-Site':'cross-site'})[0],403);self.assertEqual(self.get('/../server.py')[0],404)
 if __name__=='__main__':unittest.main(verbosity=2)
