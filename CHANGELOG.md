@@ -16,3 +16,10 @@
 - Separated proposed features from verified results.
 - Documented implementation boundaries.
 - Excluded private and confidential source documents.
+
+## 2026-12-09 - Engineering r4 (offline research)
+
+- Added stress-aware fallback policy, failure-wait energy and cumulative ETA evaluation.
+- Added revision-bound local preview/acknowledgement and runtime Kotlin SIL.
+- Added reproducible host/HTTP checks, source hashes, ADR, traceability and CI configuration.
+- Preserved previous Android, Pleos and browser-demo sources; platform and browser acceptance remain unverified.

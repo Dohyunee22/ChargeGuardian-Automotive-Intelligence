@@ -1,0 +1,4 @@
+Browser acceptance: BLOCKED (not PASS)
+Attempt: Chromium / Playwright, localhost navigation
+playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:34161/
+The HTTP and JVM integration tests independently passed. Browser UI behavior remains unverified.

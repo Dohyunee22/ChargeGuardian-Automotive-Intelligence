@@ -1,5 +1,20 @@
 # ChargeGuardian AI
 
+<!-- CG_ENGINEERING_R4 -->
+## Engineering r4 — stress-aware fallback and decision integrity
+
+Additive offline research layer, reusing the existing mobile Kotlin core without rewriting historical Android or browser-demo releases.
+
+- Conservative synthetic travel and failure-wait energy model, directed fallback and cumulative ETA checks.
+- Strict/relaxed policy with explicit blocked/degraded states; revision-bound preview and local acknowledgement.
+- Local runtime SIL: every request executes Kotlin, rather than reading precomputed fixture outputs.
+- Host verification: 60 baseline core groups, 13 baseline mobile groups, 16 new r4 groups and 6 HTTP tests passed in the recorded environment. The r4 suite includes 1,212 fixed cases and 20,000 seeded stress cases.
+- [r4 source, run instructions and validation](engineering-r4/README.md) · [Engineering decisions](engineering-r4/docs/ENGINEERING_RECORD.md) · [Requirements traceability](engineering-r4/docs/TRACEABILITY.md)
+
+Simulation only. Browser acceptance was blocked in the test environment; Android/Pleos integration, actual vehicle measurements and trained AI are not claimed. The old releases below are retained as historical and separately runnable artifacts.
+<!-- END_CG_ENGINEERING_R4 -->
+
+
 <!-- CG_MOBILE_V1 -->
 ## Connected Intelligence — Android Mobile v1.0
 

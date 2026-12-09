@@ -1,0 +1,104 @@
+PASS: report energy example
+PASS: primary and fallback
+PASS: connector and access filtering
+PASS: occupied primary
+PASS: stale observation
+PASS: offline suppresses recommendations
+PASS: missing vehicle
+PASS: no fallback
+PASS: low SOC
+PASS: invalid numeric inputs
+PASS: duplicate fixture identity
+PASS: repeatable ordering
+PASS: boundary reserve inclusive
+PASS: unknown status not promoted
+PASS: arrival closure
+PASS: location unavailable
+PASS: fault and future timestamp
+PASS: mixed charger status and connector
+PASS: fallback evaluated independent of origin
+PASS: fallback cumulative ETA
+PASS: old change time is not stale observation
+PASS: timestamp order and boundaries
+PASS: duplicate charger identity rejected
+PASS: bad route rejected
+PASS: empty charger array never inferred available
+PASS: non simulation rejected
+PASS: energy monotonicity
+PASS: all event and soc invariants
+PASS: state duplicate and stale
+PASS: state same revision conflict
+PASS: state invalid source
+PASS: preview invalidated after update
+PASS: input list mutation isolated
+PASS: uncertain data invalidates old result
+PASS: fallback energy specifically insufficient
+PASS: hysteresis retains valid nearby proposal
+PASS: directed fallback not inferred in reverse
+PASS: reserve and invalid revision boundaries
+PASS: preview rejects wrong station and revision
+PASS: route identities and clocks
+PASS: invalid station identifiers fail closed
+PASS: invalid station names and connector records
+PASS: invalid operating window
+PASS: oversized inputs rejected before state copying
+PASS: immutable snapshots and results
+PASS: direct result unaffected by caller mutation
+PASS: timestamp invalid clock even for direct call
+PASS: deterministic seeded permutations and nonfinite inputs
+PASS: 600 independent integer fixture reference comparisons
+PASS: continuous reserve threshold neighborhoods
+PASS: nonfinite vehicle fields independently rejected
+PASS: state revision exhaustion does not wrap silently
+PASS: preview cleared on conflict and invalid update
+PASS: sparse directed graph remains order invariant
+PASS: dense directed graph stress fixture
+PASS: comparative fixture study invariants
+PASS: presentation current snapshot and preview
+PASS: presentation hides restricted or stale data
+PASS: presentation comparison distinguishes asymmetric fixture
+PASS: presentation empty result and duplicate update
+ALL 60 CORE CHECK GROUPS PASSED
+PASS: default report fixture
+PASS: capacity changes result
+PASS: efficiency changes result
+PASS: reserve above available energy
+PASS: multiplier changes result
+PASS: AC fixture connector
+PASS: missing vehicle preserved
+PASS: offline preserved
+PASS: invalid numeric forms
+PASS: boundaries
+PASS: exact plug distinction
+PASS: metadata missing not negative
+PASS: socket tag formats
+ALL 13 MOBILE CHECK GROUPS PASSED
+PASS: independent energy calculation: travel and idle kWh
+PASS: direct reserve versus fallback reserve
+PASS: no fallback is blocked by default; optional degraded never previewed
+PASS: wait changes operating-window decision
+PASS: freshness tightened
+PASS: invalid policy and stress bounds
+PASS: provider faults never proposed
+PASS: identity and malformed leg rejected
+PASS: asymmetric directed fallback
+PASS: zero-stress parity for fallback fields
+PASS: revision-bound preview, acknowledge, no duplicate commit
+PASS: stale/conflict/timeout clear token and require newer revision
+PASS: immutable nested snapshot; duplicate does not extend TTL
+PASS: degraded and wrong revision cannot preview
+PASS: 1212-case common-domain comparison
+FIXTURE GRID: cases=1212 baseline_selected=753 strict_selected=156 relaxed_degraded=579 nearest_with_backup=156 strict_with_backup=156
+PASS: 20,000 seeded synthetic stress cases with independent arithmetic invariants
+PASS: 16 r4 check groups; simulation only; no actual vehicle or prediction validation
+test_invalid_input (__main__.LabTests.test_invalid_input) ... ok
+test_invalidated_sessions (__main__.LabTests.test_invalidated_sessions) ... ok
+test_offline (__main__.LabTests.test_offline) ... ok
+test_origin_and_paths (__main__.LabTests.test_origin_and_paths) ... ok
+test_real_engine (__main__.LabTests.test_real_engine) ... ok
+test_static (__main__.LabTests.test_static) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.686s
+
+OK
